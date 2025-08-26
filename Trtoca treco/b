@@ -1,0 +1,68 @@
+<?php
+session_start();
+include("conexao.php");
+
+// verifica se o usuário está logado
+if(!isset($_SESSION['id_usuario'])) {
+    header("Location: login.php");
+    exit();
+}
+
+$id = $_SESSION['id_usuario'];
+
+// consulta no banco com segurança (SQL Injection Safe)
+$sql = "SELECT nome, sobrenome, telefone, endereco, foto 
+        FROM usuarios WHERE id = $1";
+$result = pg_query_params($conexao, $sql, array($id));
+
+if (!$result || pg_num_rows($result) == 0) {
+    echo "Usuário não encontrado.";
+    exit();
+}
+
+$usuario = pg_fetch_assoc($result);
+?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Minha Conta - Troca Treco</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>TROCA TRECO</header>
+
+  <nav>
+    <a href="index.php">Início</a>
+    <a href="doar.php">Doar</a>
+    <a href="doacoes.php">Doações</a>
+    <a href="conta.php">Conta</a>
+  </nav>
+
+  <div class="container">
+    <h2>Minha Conta</h2>
+
+    <div class="foto-perfil">
+      <img src="uploads/<?php echo $usuario['foto'] ?? 'perfil.jpg'; ?>" alt="Foto de Perfil">
+    </div>
+
+    <div class="dados-conta">
+      <p><strong>Nome:</strong> <?php echo htmlspecialchars($usuario['nome']); ?></p>
+      <p><strong>Sobrenome:</strong> <?php echo htmlspecialchars($usuario['sobrenome']); ?></p>
+      <p><strong>Telefone:</strong> <?php echo htmlspecialchars($usuario['telefone']); ?></p>
+      <p><strong>Endereço:</strong> <?php echo htmlspecialchars($usuario['endereco']); ?></p>
+    </div>
+
+    <div class="botoes-conta">
+      <a href="editar_conta.php"><button class="btn-editar">Editar</button></a>
+      <a href="excluir_conta.php?id=<?php echo $id; ?>" onclick="return confirm('Tem certeza que deseja excluir sua conta?')">
+        <button class="btn-excluir">Excluir Conta</button>
+      </a>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2025 Troca Treco - Todos os direitos reservados
+  </footer>
+</body>
+</html>
